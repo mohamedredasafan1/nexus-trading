@@ -1,6 +1,6 @@
 import { type Time } from "lightweight-charts";
 import "./styles.css";
-import { useStatus, usePnL, usePositions, useSpreads, useAgents } from "./hooks/useApi";
+import { useStatus, usePnL, usePositions, useSpreads, useAgents, useEquityCurve } from "./hooks/useApi";
 import MetricCard from "./components/MetricCard";
 import ZScoreGauge from "./components/ZScoreGauge";
 import RegimeIndicator from "./components/RegimeIndicator";
@@ -14,17 +14,21 @@ export default function App() {
   const positions = usePositions(5000);
   const spreads = useSpreads(3000);
   const agents = useAgents(10000);
+  const equityCurve = useEquityCurve(10000);
 
   const s = status.data;
   const p = pnl.data;
 
-  // Generate synthetic equity curve from current equity (will be replaced with real data)
-  const equityData = s
-    ? Array.from({ length: 120 }, (_, i) => ({
-        time: (Math.floor(Date.now() / 1000) - (120 - i) * 3600) as Time,
-        value: (s.equity_usd || 1000) * (0.97 + (i / 120) * 0.06 + Math.sin(i / 8) * 0.005),
-      }))
-    : [];
+  // Use real equity curve from API, fall back to synthetic if empty
+  const realCurve = equityCurve.data?.equity_curve ?? [];
+  const equityData = realCurve.length > 1
+    ? realCurve.map((pt) => ({ time: pt.time as Time, value: pt.value }))
+    : s
+      ? Array.from({ length: 120 }, (_, i) => ({
+          time: (Math.floor(Date.now() / 1000) - (120 - i) * 3600) as Time,
+          value: (s.equity_usd || 1000) * (0.97 + (i / 120) * 0.06 + Math.sin(i / 8) * 0.005),
+        }))
+      : [];
 
   // Extract spread states for z-score gauges
   const spreadStates = spreads.data?.spread_states || {};

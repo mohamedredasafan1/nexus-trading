@@ -55,6 +55,12 @@ class NexusSettings(BaseSettings):
     llm_temperature: float = 0.3
     llm_daily_budget_usd: float = Field(default=10.0, description="Max daily LLM spend")
 
+    # ── CORS ─────────────────────────────────────────────────────────────────
+    cors_origins: str = Field(
+        default="http://localhost:5173,http://localhost:3000",
+        description="Comma-separated allowed CORS origins",
+    )
+
     # ── Observability ────────────────────────────────────────────────────────
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
@@ -184,6 +190,10 @@ class NexusSettings(BaseSettings):
     @property
     def is_dev(self) -> bool:
         return self.env == "dev"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [s.strip() for s in self.cors_origins.split(",") if s.strip()]
 
     @property
     def pair_symbols(self) -> list[str]:
