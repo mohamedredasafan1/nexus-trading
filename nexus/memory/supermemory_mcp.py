@@ -119,7 +119,17 @@ class SupermemoryClient:
             if category:
                 params["filter"] = {"category": category}
 
-            results = self._client.memories.search(**params)
+            # SDK v2+ uses .search(), older uses .memories.search()
+            if hasattr(self._client, "search"):
+                results = self._client.search(**params)
+            elif hasattr(self._client.memories, "search"):
+                results = self._client.memories.search(**params)
+            elif hasattr(self._client.memories, "list"):
+                results = self._client.memories.list(user_id=user_id, limit=limit)
+            else:
+                logger.warning("supermemory_no_search_method")
+                return self._local_search(query, limit, category)
+
             return [
                 {
                     "id": str(getattr(r, "id", "")),
@@ -127,7 +137,9 @@ class SupermemoryClient:
                     "score": float(getattr(r, "score", 0)),
                     "metadata": getattr(r, "metadata", {}),
                 }
-                for r in (results.results if hasattr(results, "results") else results)
+                for r in (results.results if hasattr(results, "results") else
+                          results.data if hasattr(results, "data") else
+                          results if isinstance(results, list) else [])
             ]
         except Exception as e:
             logger.warning("supermemory_recall_error", error=str(e))

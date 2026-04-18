@@ -206,7 +206,7 @@ class DeepResearchAgent(BaseAgent):
             from nexus.data.lightrag_graph import LightRAGGraph
             graph = LightRAGGraph()
             pair_a, pair_b = context.pair
-            results = await graph.query(
+            results = graph.query(
                 f"Recent events and developments for {pair_a} and {pair_b}"
             )
             return {"graph_context": results[:3] if isinstance(results, list) else str(results)[:500]}

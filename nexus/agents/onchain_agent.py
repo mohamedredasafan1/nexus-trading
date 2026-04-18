@@ -119,7 +119,7 @@ class OnChainAgent(BaseAgent):
             from nexus.data.lightrag_graph import LightRAGGraph
             graph = LightRAGGraph()
             pair_a, pair_b = context.pair
-            results = await graph.query(
+            results = graph.query(
                 f"On-chain metrics exchange flows whale activity for {pair_a} {pair_b}"
             )
             data["graph_context"] = results

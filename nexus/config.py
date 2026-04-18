@@ -46,6 +46,7 @@ class NexusSettings(BaseSettings):
     openai_api_key: str | None = None
     deepseek_api_key: str | None = None
     groq_api_key: str | None = None
+    openrouter_api_key: str | None = None
     deepseek_base_url: str = "https://api.deepseek.com/v1"
     groq_base_url: str = "https://api.groq.com/openai/v1"
     deep_think_model: str = Field(default="qwen/qwen3-32b", description="LLM for deep analysis")
@@ -124,7 +125,9 @@ class NexusSettings(BaseSettings):
     # ── Memory ───────────────────────────────────────────────────────────────
     mem0_provider: str = Field(default="local", description="local | cloud")
     supermemory_api_key: str | None = None
+    supermemory_url: str = "https://api.supermemory.ai"
     supermemory_mcp_url: str | None = None
+    mem0_api_key: str | None = None
     memory_max_entries: int = 10_000
     memory_forgetting_enabled: bool = True
     memory_forgetting_ttl_days: int = 90
@@ -272,8 +275,9 @@ class NexusSettings(BaseSettings):
         secret_fields = {
             "hyperliquid_key", "hyperliquid_secret", "anthropic_api_key",
             "openai_api_key", "deepseek_api_key", "groq_api_key",
-            "telegram_bot_token", "supabase_key", "langfuse_secret_key",
-            "supermemory_api_key", "openbb_pat",
+            "openrouter_api_key", "telegram_bot_token", "supabase_key",
+            "langfuse_secret_key", "supermemory_api_key", "mem0_api_key",
+            "openbb_pat",
         }
         for k in secret_fields:
             if d.get(k):

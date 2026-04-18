@@ -265,6 +265,10 @@ class LightRAGGraph:
 
         return chain
 
+    def query(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
+        """Alias for query_by_text — used by agents."""
+        return self.query_by_text(query, limit)
+
     def query_by_text(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         """Simple text-based entity search."""
         query_lower = query.lower()

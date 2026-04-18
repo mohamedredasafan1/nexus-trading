@@ -65,10 +65,16 @@ class Mem0Client:
             return
         try:
             from mem0 import Memory
-            config = {"version": "v1.1"}
+            config: dict[str, Any] = {"version": "v1.1"}
             if self._settings.mem0_provider == "local":
-                config["llm"] = {"provider": "ollama", "config": {"model": "llama3"}}
-                config["embedder"] = {"provider": "ollama", "config": {"model": "nomic-embed-text"}}
+                if self._settings.groq_api_key:
+                    config["llm"] = {
+                        "provider": "groq",
+                        "config": {"model": self._settings.fast_model, "api_key": self._settings.groq_api_key},
+                    }
+                else:
+                    config["llm"] = {"provider": "ollama", "config": {"model": "llama3"}}
+                    config["embedder"] = {"provider": "ollama", "config": {"model": "nomic-embed-text"}}
             self._client = Memory.from_config(config)
             self._initialized = True
             logger.info("mem0_initialized", provider=self._settings.mem0_provider)
