@@ -1,0 +1,126 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    {
+      "title": "Z-Score per Pair",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "thresholdsStyle": { "mode": "line+area" }
+          },
+          "thresholds": {
+            "steps": [
+              { "color": "transparent", "value": null },
+              { "color": "rgba(239,68,68,0.1)", "value": -2 },
+              { "color": "rgba(34,197,94,0.1)", "value": 2 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_spread_z_score", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Hedge Ratio (Kalman)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_hedge_ratio", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Spread Value",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_spread_value", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Half-Life (bars)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_half_life", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Pair Correlation",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": { "min": -1, "max": 1 }
+      },
+      "targets": [
+        { "expr": "nexus_pair_correlation", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Cointegration P-Value",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "#22c55e", "value": null },
+              { "color": "#eab308", "value": 0.03 },
+              { "color": "#ef4444", "value": 0.05 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_adf_pvalue", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Pair P&L Breakdown",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } },
+      "targets": [
+        { "expr": "nexus_pair_pnl_usd", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Hurst Exponent",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 1,
+          "thresholds": {
+            "steps": [
+              { "color": "#22c55e", "value": null },
+              { "color": "#eab308", "value": 0.45 },
+              { "color": "#ef4444", "value": 0.55 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_hurst_exponent", "legendFormat": "{{pair}}" }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["nexus", "pairs", "analytics"],
+  "time": { "from": "now-7d", "to": "now" },
+  "title": "NEXUS - Pair Analytics",
+  "uid": "nexus-pairs",
+  "version": 1
+}

@@ -1,0 +1,213 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "title": "Equity Curve",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "#a78bfa" },
+          "custom": { "fillOpacity": 10 },
+          "unit": "currencyUSD"
+        }
+      },
+      "targets": [
+        { "expr": "nexus_equity_usd", "legendFormat": "Equity" }
+      ]
+    },
+    {
+      "title": "Daily P&L",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "thresholds": {
+            "steps": [
+              { "color": "#ef4444", "value": null },
+              { "color": "#22c55e", "value": 0 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_pnl_usd_day", "legendFormat": "Daily PnL" }
+      ]
+    },
+    {
+      "title": "Drawdown %",
+      "type": "gauge",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 10,
+          "thresholds": {
+            "steps": [
+              { "color": "#22c55e", "value": null },
+              { "color": "#eab308", "value": 2 },
+              { "color": "#ef4444", "value": 5 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_drawdown_pct", "legendFormat": "Drawdown" }
+      ]
+    },
+    {
+      "title": "Win Rate",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "steps": [
+              { "color": "#ef4444", "value": null },
+              { "color": "#eab308", "value": 0.45 },
+              { "color": "#22c55e", "value": 0.55 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_win_rate", "legendFormat": "Win Rate" }
+      ]
+    },
+    {
+      "title": "Open Pairs",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "#6b7280", "value": null },
+              { "color": "#a78bfa", "value": 1 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_open_pairs", "legendFormat": "Pairs" }
+      ]
+    },
+    {
+      "title": "Current Regime",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "mappings": [
+        { "type": "value", "options": { "0": { "text": "Mean Reverting", "color": "#22c55e" } } },
+        { "type": "value", "options": { "1": { "text": "Trending", "color": "#eab308" } } },
+        { "type": "value", "options": { "2": { "text": "Chaotic", "color": "#ef4444" } } }
+      ] } },
+      "targets": [
+        { "expr": "nexus_regime_state", "legendFormat": "Regime" }
+      ]
+    },
+    {
+      "title": "Circuit Breaker",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "mappings": [
+        { "type": "value", "options": { "0": { "text": "OK", "color": "#22c55e" }, "1": { "text": "TRIGGERED", "color": "#ef4444" } } }
+      ] } },
+      "targets": [
+        { "expr": "nexus_circuit_breaker_active", "legendFormat": "CB" }
+      ]
+    },
+    {
+      "title": "Spread Z-Scores (All Pairs)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "thresholdsStyle": { "mode": "line" } },
+          "thresholds": {
+            "steps": [
+              { "color": "transparent", "value": null },
+              { "color": "#ef4444", "value": -2 },
+              { "color": "#22c55e", "value": 2 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_spread_z_score", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Total Trades (Cumulative)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_total_trades", "legendFormat": "Trades" },
+        { "expr": "nexus_total_wins", "legendFormat": "Wins" }
+      ]
+    },
+    {
+      "title": "LLM Cost Today ($)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } },
+      "targets": [
+        { "expr": "nexus_llm_cost_today_usd", "legendFormat": "LLM Cost" }
+      ]
+    },
+    {
+      "title": "Agent Runs Today",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_agent_run_count", "legendFormat": "Runs" }
+      ]
+    },
+    {
+      "title": "System Uptime",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        { "expr": "nexus_uptime_seconds", "legendFormat": "Uptime" }
+      ]
+    },
+    {
+      "title": "Commission Paid ($)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } },
+      "targets": [
+        { "expr": "nexus_total_commission_usd", "legendFormat": "Commission" }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["nexus", "trading", "overview"],
+  "templating": { "list": [] },
+  "time": { "from": "now-24h", "to": "now" },
+  "title": "NEXUS - System Overview",
+  "uid": "nexus-overview",
+  "version": 1
+}

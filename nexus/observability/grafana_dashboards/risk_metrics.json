@@ -1,0 +1,174 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    {
+      "title": "Drawdown %",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": { "mode": "fixed", "fixedColor": "#ef4444" },
+          "custom": { "fillOpacity": 20 },
+          "thresholds": {
+            "steps": [
+              { "color": "#22c55e", "value": null },
+              { "color": "#eab308", "value": 2 },
+              { "color": "#f97316", "value": 3 },
+              { "color": "#ef4444", "value": 5 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_drawdown_pct", "legendFormat": "Drawdown" }
+      ]
+    },
+    {
+      "title": "Circuit Breaker Status",
+      "type": "state-timeline",
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "mappings": [
+        { "type": "value", "options": { "0": { "text": "OK", "color": "#22c55e" }, "1": { "text": "ACTIVE", "color": "#ef4444" } } }
+      ] } },
+      "targets": [
+        { "expr": "nexus_circuit_breaker_active", "legendFormat": "Circuit Breaker" }
+      ]
+    },
+    {
+      "title": "Daily Loss Halt",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "mappings": [
+        { "type": "value", "options": { "0": { "text": "No", "color": "#22c55e" }, "1": { "text": "HALTED", "color": "#ef4444" } } }
+      ] } },
+      "targets": [
+        { "expr": "nexus_daily_loss_halt", "legendFormat": "Daily Halt" }
+      ]
+    },
+    {
+      "title": "Max Daily Loss Threshold",
+      "type": "gauge",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0, "max": 5,
+          "thresholds": {
+            "steps": [
+              { "color": "#22c55e", "value": null },
+              { "color": "#eab308", "value": 3 },
+              { "color": "#ef4444", "value": 4.5 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "abs(nexus_daily_pnl_pct)", "legendFormat": "Daily Loss %" }
+      ]
+    },
+    {
+      "title": "Position Exposure per Pair",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } },
+      "targets": [
+        { "expr": "nexus_position_exposure_usd", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Leverage by Pair",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "#22c55e", "value": null },
+              { "color": "#eab308", "value": 3 },
+              { "color": "#ef4444", "value": 5 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_leverage", "legendFormat": "{{pair}}" }
+      ]
+    },
+    {
+      "title": "Funding Rates (Net Carry)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_funding_rate_a - nexus_funding_rate_b", "legendFormat": "{{pair}} net carry" }
+      ]
+    },
+    {
+      "title": "Risk Score (Agent)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 1,
+          "thresholds": {
+            "steps": [
+              { "color": "#22c55e", "value": null },
+              { "color": "#eab308", "value": 0.5 },
+              { "color": "#ef4444", "value": 0.8 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_risk_score", "legendFormat": "Risk Score" }
+      ]
+    },
+    {
+      "title": "Book Imbalance",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "min": -1, "max": 1 } },
+      "targets": [
+        { "expr": "nexus_book_imbalance_a", "legendFormat": "{{pair}} leg A" },
+        { "expr": "nexus_book_imbalance_b", "legendFormat": "{{pair}} leg B" }
+      ]
+    },
+    {
+      "title": "Volatility Ratio",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "#22c55e", "value": null },
+              { "color": "#eab308", "value": 1.5 },
+              { "color": "#ef4444", "value": 2.5 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_vol_ratio", "legendFormat": "Vol Ratio" }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["nexus", "risk", "monitoring"],
+  "time": { "from": "now-24h", "to": "now" },
+  "title": "NEXUS - Risk Metrics",
+  "uid": "nexus-risk",
+  "version": 1
+}

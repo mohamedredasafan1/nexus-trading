@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus-trading"
+version = "1.0.0"
+description = "NEXUS — Neural Expert Unified System: Delta-neutral stat-arb engine with 8-agent AI swarm"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [{name = "NEXUS Team"}]
+
+dependencies = [
+    # Core
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "structlog>=23.1",
+    
+    # Statistics
+    "statsmodels>=0.14",
+    
+    # Graph
+    "networkx>=3.0",
+    
+    # HTTP
+    "httpx>=0.24",
+    
+    # API
+    "fastapi>=0.100",
+    "uvicorn[standard]>=0.22",
+    
+    # Data
+    "yfinance>=0.2.18",
+]
+
+[project.optional-dependencies]
+llm = [
+    "anthropic>=0.25",
+    "openai>=1.12",
+]
+memory = [
+    "mem0ai>=0.1",
+]
+telegram = [
+    "python-telegram-bot>=20.0",
+]
+observability = [
+    "langfuse>=2.0",
+]
+websocket = [
+    "websockets>=12.0",
+]
+all = [
+    "nexus-trading[llm,memory,telegram,observability,websocket]",
+]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+    "pytest-cov>=4.0",
+    "ruff>=0.1",
+    "mypy>=1.5",
+]
+
+[project.scripts]
+nexus = "nexus.main:main"
+
+[tool.setuptools.packages.find]
+include = ["nexus*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B"]
+ignore = ["E501", "B008"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

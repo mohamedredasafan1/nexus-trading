@@ -1,0 +1,122 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    {
+      "title": "Agent Run Count",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "rate(nexus_agent_runs_total[5m])", "legendFormat": "{{agent}}" }
+      ]
+    },
+    {
+      "title": "Agent Latency P99 (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "targets": [
+        { "expr": "histogram_quantile(0.99, nexus_agent_latency_ms_bucket)", "legendFormat": "{{agent}} p99" }
+      ]
+    },
+    {
+      "title": "LLM Calls per Agent",
+      "type": "barchart",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_llm_calls_total", "legendFormat": "{{agent}}" }
+      ]
+    },
+    {
+      "title": "LLM Cost by Provider ($)",
+      "type": "piechart",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } },
+      "targets": [
+        { "expr": "nexus_llm_cost_usd", "legendFormat": "{{provider}}" }
+      ]
+    },
+    {
+      "title": "Agent Confidence Distribution",
+      "type": "histogram",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_agent_confidence", "legendFormat": "{{agent}}" }
+      ]
+    },
+    {
+      "title": "Consensus Rate",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 } },
+      "targets": [
+        { "expr": "nexus_consensus_rate", "legendFormat": "Consensus" }
+      ]
+    },
+    {
+      "title": "Risk Vetoes (Cumulative)",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 18 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "#ef4444" }
+        }
+      },
+      "targets": [
+        { "expr": "nexus_risk_vetoes_total", "legendFormat": "Vetoes" }
+      ]
+    },
+    {
+      "title": "Debate Rounds per Decision",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 18 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "nexus_debate_rounds", "legendFormat": "Rounds" }
+      ]
+    },
+    {
+      "title": "Agent Stance Distribution",
+      "type": "piechart",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "targets": [
+        { "expr": "sum by (stance) (nexus_agent_stance_total)", "legendFormat": "{{stance}}" }
+      ]
+    },
+    {
+      "title": "Regime Detector Accuracy",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" } },
+      "targets": [
+        { "expr": "nexus_regime_accuracy", "legendFormat": "Accuracy" }
+      ]
+    },
+    {
+      "title": "DAG Execution Latency (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "nexus-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "targets": [
+        { "expr": "nexus_dag_execution_ms", "legendFormat": "DAG Total" }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["nexus", "agents", "performance"],
+  "time": { "from": "now-24h", "to": "now" },
+  "title": "NEXUS - Agent Performance",
+  "uid": "nexus-agents",
+  "version": 1
+}

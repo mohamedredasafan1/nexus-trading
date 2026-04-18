@@ -1,0 +1,346 @@
+{
+  "source": "external/vibe_trading/agent/src/skills",
+  "skill_md_count": 68,
+  "skills": [
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\adr-hshare\\SKILL.md",
+      "name": "adr-hshare",
+      "category": "adr-hshare"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\akshare\\SKILL.md",
+      "name": "akshare",
+      "category": "akshare"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\asset-allocation\\SKILL.md",
+      "name": "asset-allocation",
+      "category": "asset-allocation"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\backtest-diagnose\\SKILL.md",
+      "name": "backtest-diagnose",
+      "category": "backtest-diagnose"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\behavioral-finance\\SKILL.md",
+      "name": "behavioral-finance",
+      "category": "behavioral-finance"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\candlestick\\SKILL.md",
+      "name": "candlestick",
+      "category": "candlestick"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\ccxt\\SKILL.md",
+      "name": "ccxt",
+      "category": "ccxt"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\chanlun\\SKILL.md",
+      "name": "chanlun",
+      "category": "chanlun"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\commodity-analysis\\SKILL.md",
+      "name": "commodity-analysis",
+      "category": "commodity-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\convertible-bond\\SKILL.md",
+      "name": "convertible-bond",
+      "category": "convertible-bond"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\corporate-events\\SKILL.md",
+      "name": "corporate-events",
+      "category": "corporate-events"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\correlation-analysis\\SKILL.md",
+      "name": "correlation-analysis",
+      "category": "correlation-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\credit-analysis\\SKILL.md",
+      "name": "credit-analysis",
+      "category": "credit-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\crypto-derivatives\\SKILL.md",
+      "name": "crypto-derivatives",
+      "category": "crypto-derivatives"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\data-routing\\SKILL.md",
+      "name": "data-routing",
+      "category": "data-routing"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\defi-yield\\SKILL.md",
+      "name": "defi-yield",
+      "category": "defi-yield"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\doc-reader\\SKILL.md",
+      "name": "doc-reader",
+      "category": "doc-reader"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\earnings-forecast\\SKILL.md",
+      "name": "earnings-forecast",
+      "category": "earnings-forecast"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\earnings-revision\\SKILL.md",
+      "name": "earnings-revision",
+      "category": "earnings-revision"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\edgar-sec-filings\\SKILL.md",
+      "name": "edgar-sec-filings",
+      "category": "edgar-sec-filings"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\elliott-wave\\SKILL.md",
+      "name": "elliott-wave",
+      "category": "elliott-wave"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\etf-analysis\\SKILL.md",
+      "name": "etf-analysis",
+      "category": "etf-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\event-driven\\SKILL.md",
+      "name": "event-driven",
+      "category": "event-driven"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\execution-model\\SKILL.md",
+      "name": "execution-model",
+      "category": "execution-model"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\factor-research\\SKILL.md",
+      "name": "factor-research",
+      "category": "factor-research"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\financial-statement\\SKILL.md",
+      "name": "financial-statement",
+      "category": "financial-statement"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\fund-analysis\\SKILL.md",
+      "name": "fund-analysis",
+      "category": "fund-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\fundamental-filter\\SKILL.md",
+      "name": "fundamental-filter",
+      "category": "fundamental-filter"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\geopolitical-risk\\SKILL.md",
+      "name": "geopolitical-risk",
+      "category": "geopolitical-risk"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\global-macro\\SKILL.md",
+      "name": "global-macro",
+      "category": "global-macro"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\harmonic\\SKILL.md",
+      "name": "harmonic",
+      "category": "harmonic"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\hedging-strategy\\SKILL.md",
+      "name": "hedging-strategy",
+      "category": "hedging-strategy"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\hk-connect-flow\\SKILL.md",
+      "name": "hk-connect-flow",
+      "category": "hk-connect-flow"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\ichimoku\\SKILL.md",
+      "name": "ichimoku",
+      "category": "ichimoku"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\liquidation-heatmap\\SKILL.md",
+      "name": "liquidation-heatmap",
+      "category": "liquidation-heatmap"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\macro-analysis\\SKILL.md",
+      "name": "macro-analysis",
+      "category": "macro-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\market-microstructure\\SKILL.md",
+      "name": "market-microstructure",
+      "category": "market-microstructure"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\minute-analysis\\SKILL.md",
+      "name": "minute-analysis",
+      "category": "minute-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\ml-strategy\\SKILL.md",
+      "name": "ml-strategy",
+      "category": "ml-strategy"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\multi-factor\\SKILL.md",
+      "name": "multi-factor",
+      "category": "multi-factor"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\okx-market\\SKILL.md",
+      "name": "okx-market",
+      "category": "okx-market"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\onchain-analysis\\SKILL.md",
+      "name": "onchain-analysis",
+      "category": "onchain-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\options-advanced\\SKILL.md",
+      "name": "options-advanced",
+      "category": "options-advanced"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\options-payoff\\SKILL.md",
+      "name": "options-payoff",
+      "category": "options-payoff"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\options-strategy\\SKILL.md",
+      "name": "options-strategy",
+      "category": "options-strategy"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\pair-trading\\SKILL.md",
+      "name": "pair-trading",
+      "category": "pair-trading"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\performance-attribution\\SKILL.md",
+      "name": "performance-attribution",
+      "category": "performance-attribution"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\perp-funding-basis\\SKILL.md",
+      "name": "perp-funding-basis",
+      "category": "perp-funding-basis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\pine-script\\SKILL.md",
+      "name": "pine-script",
+      "category": "pine-script"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\quant-statistics\\SKILL.md",
+      "name": "quant-statistics",
+      "category": "quant-statistics"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\regulatory-knowledge\\SKILL.md",
+      "name": "regulatory-knowledge",
+      "category": "regulatory-knowledge"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\report-generate\\SKILL.md",
+      "name": "report-generate",
+      "category": "report-generate"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\risk-analysis\\SKILL.md",
+      "name": "risk-analysis",
+      "category": "risk-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\seasonal\\SKILL.md",
+      "name": "seasonal",
+      "category": "seasonal"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\sector-rotation\\SKILL.md",
+      "name": "sector-rotation",
+      "category": "sector-rotation"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\sentiment-analysis\\SKILL.md",
+      "name": "sentiment-analysis",
+      "category": "sentiment-analysis"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\smc\\SKILL.md",
+      "name": "smc",
+      "category": "smc"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\social-media-intelligence\\SKILL.md",
+      "name": "social-media-intelligence",
+      "category": "social-media-intelligence"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\stablecoin-flow\\SKILL.md",
+      "name": "stablecoin-flow",
+      "category": "stablecoin-flow"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\strategy-generate\\SKILL.md",
+      "name": "strategy-generate",
+      "category": "strategy-generate"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\technical-basic\\SKILL.md",
+      "name": "technical-basic",
+      "category": "technical-basic"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\token-unlock-treasury\\SKILL.md",
+      "name": "token-unlock-treasury",
+      "category": "token-unlock-treasury"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\tushare\\SKILL.md",
+      "name": "tushare",
+      "category": "tushare"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\us-etf-flow\\SKILL.md",
+      "name": "us-etf-flow",
+      "category": "us-etf-flow"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\valuation-model\\SKILL.md",
+      "name": "valuation-model",
+      "category": "valuation-model"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\volatility\\SKILL.md",
+      "name": "volatility",
+      "category": "volatility"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\web-reader\\SKILL.md",
+      "name": "web-reader",
+      "category": "web-reader"
+    },
+    {
+      "path": "C:\\Users\\renad\\Downloads\\New folder (2)\\external\\vibe_trading\\agent\\src\\skills\\yfinance\\SKILL.md",
+      "name": "yfinance",
+      "category": "yfinance"
+    }
+  ]
+}
