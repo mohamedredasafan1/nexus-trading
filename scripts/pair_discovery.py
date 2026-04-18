@@ -126,11 +126,11 @@ def print_results(results: list[dict]) -> None:
 
     for r in results[:30]:
         pair_id = r.get("pair_id", f"{r.get('symbol_a', '?')}-{r.get('symbol_b', '?')}")
-        grade = r.get("grade", "?")
+        grade = r.get("quality_grade", r.get("grade", "?"))
         pvalue = r.get("adf_pvalue", 0)
         corr = r.get("correlation", 0)
         hl = r.get("half_life", 0)
-        hurst = r.get("hurst", 0)
+        hurst = r.get("hurst_exponent", r.get("hurst", 0))
 
         grade_color = {"A": "***", "B": "** ", "C": "*  ", "D": "   ", "F": "   "}.get(grade, "   ")
         print(f"{pair_id:<20} {grade:>3}{grade_color} {pvalue:>10.6f} {corr:>8.4f} {hl:>10.1f} {hurst:>8.4f}")
@@ -178,12 +178,12 @@ def main() -> None:
 
     # Summary
     if results:
-        a_grade = sum(1 for r in results if r.get("grade") == "A")
-        b_grade = sum(1 for r in results if r.get("grade") == "B")
+        a_grade = sum(1 for r in results if r.get("quality_grade") == "A")
+        b_grade = sum(1 for r in results if r.get("quality_grade") == "B")
         print(f"\nSummary: {a_grade} A-grade, {b_grade} B-grade pairs ready for trading")
         if a_grade > 0:
             top = results[0]
-            print(f"Best pair: {top.get('pair_id', '?')} (Grade {top.get('grade', '?')}, p={top.get('adf_pvalue', 0):.6f})")
+            print(f"Best pair: {top.get('pair_id', '?')} (Grade {top.get('quality_grade', '?')}, p={top.get('adf_pvalue', 0):.6f})")
 
 
 if __name__ == "__main__":
