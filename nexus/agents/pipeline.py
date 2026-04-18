@@ -164,8 +164,14 @@ def dag_result_to_decision(
     size_pct = 0.01  # default 1%
     if portfolio_result:
         allocations = portfolio_result.data.get("allocations", [])
-        if allocations:
-            size_pct = allocations[0].get("weight", 0.01)
+        if isinstance(allocations, list) and len(allocations) > 0:
+            first = allocations[0]
+            if isinstance(first, dict):
+                size_pct = first.get("weight", 0.01)
+            elif isinstance(first, (int, float)):
+                size_pct = float(first)
+        elif isinstance(allocations, dict):
+            size_pct = allocations.get("weight", 0.01)
 
     confidence = ConfidenceRating.from_score(avg_confidence)
 

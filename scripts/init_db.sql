@@ -1,11 +1,9 @@
 -- NEXUS database initialization
--- TimescaleDB hypertable setup for time-series data
-
-CREATE EXTENSION IF NOT EXISTS timescaledb CASCADE;
+-- Standard PostgreSQL schema (no TimescaleDB required)
 
 -- Trade history
 CREATE TABLE IF NOT EXISTS trades (
-    id BIGSERIAL,
+    id BIGSERIAL PRIMARY KEY,
     ts TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     pair_id TEXT NOT NULL,
     symbol_a TEXT NOT NULL,
@@ -27,10 +25,10 @@ CREATE TABLE IF NOT EXISTS trades (
     trace_id TEXT,
     metadata JSONB DEFAULT '{}'
 );
-SELECT create_hypertable('trades', 'ts', if_not_exists => TRUE);
 
 -- Spread snapshots
 CREATE TABLE IF NOT EXISTS spread_snapshots (
+    id BIGSERIAL PRIMARY KEY,
     ts TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     pair_id TEXT NOT NULL,
     z_score DOUBLE PRECISION,
@@ -43,10 +41,10 @@ CREATE TABLE IF NOT EXISTS spread_snapshots (
     price_a DOUBLE PRECISION,
     price_b DOUBLE PRECISION
 );
-SELECT create_hypertable('spread_snapshots', 'ts', if_not_exists => TRUE);
 
 -- Agent decisions
 CREATE TABLE IF NOT EXISTS agent_decisions (
+    id BIGSERIAL PRIMARY KEY,
     ts TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     decision_id TEXT UNIQUE NOT NULL,
     pair_id TEXT NOT NULL,
@@ -61,10 +59,10 @@ CREATE TABLE IF NOT EXISTS agent_decisions (
     trace_id TEXT,
     metadata JSONB DEFAULT '{}'
 );
-SELECT create_hypertable('agent_decisions', 'ts', if_not_exists => TRUE);
 
 -- Equity curve
 CREATE TABLE IF NOT EXISTS equity_snapshots (
+    id BIGSERIAL PRIMARY KEY,
     ts TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     equity_usd DOUBLE PRECISION NOT NULL,
     pnl_day_usd DOUBLE PRECISION DEFAULT 0,
@@ -72,10 +70,10 @@ CREATE TABLE IF NOT EXISTS equity_snapshots (
     open_pairs INTEGER DEFAULT 0,
     regime TEXT
 );
-SELECT create_hypertable('equity_snapshots', 'ts', if_not_exists => TRUE);
 
 -- Post-mortem analysis
 CREATE TABLE IF NOT EXISTS trade_postmortems (
+    id BIGSERIAL PRIMARY KEY,
     ts TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     trade_id TEXT NOT NULL,
     pair_id TEXT NOT NULL,
@@ -89,20 +87,22 @@ CREATE TABLE IF NOT EXISTS trade_postmortems (
     agent_consensus TEXT,
     analysis JSONB DEFAULT '{}'
 );
-SELECT create_hypertable('trade_postmortems', 'ts', if_not_exists => TRUE);
 
--- Indexes
-CREATE INDEX IF NOT EXISTS idx_trades_pair ON trades (pair_id, ts DESC);
-CREATE INDEX IF NOT EXISTS idx_spreads_pair ON spread_snapshots (pair_id, ts DESC);
-CREATE INDEX IF NOT EXISTS idx_decisions_pair ON agent_decisions (pair_id, ts DESC);
+-- Time-series indexes (replace TimescaleDB hypertables)
+CREATE INDEX IF NOT EXISTS idx_trades_pair_ts ON trades (pair_id, ts DESC);
+CREATE INDEX IF NOT EXISTS idx_trades_ts ON trades (ts DESC);
+CREATE INDEX IF NOT EXISTS idx_spreads_pair_ts ON spread_snapshots (pair_id, ts DESC);
+CREATE INDEX IF NOT EXISTS idx_spreads_ts ON spread_snapshots (ts DESC);
+CREATE INDEX IF NOT EXISTS idx_decisions_pair_ts ON agent_decisions (pair_id, ts DESC);
+CREATE INDEX IF NOT EXISTS idx_decisions_ts ON agent_decisions (ts DESC);
 CREATE INDEX IF NOT EXISTS idx_equity_ts ON equity_snapshots (ts DESC);
-CREATE INDEX IF NOT EXISTS idx_postmortems_pair ON trade_postmortems (pair_id, ts DESC);
+CREATE INDEX IF NOT EXISTS idx_postmortems_pair_ts ON trade_postmortems (pair_id, ts DESC);
+CREATE INDEX IF NOT EXISTS idx_postmortems_ts ON trade_postmortems (ts DESC);
 
--- Continuous aggregates for daily summaries
-CREATE MATERIALIZED VIEW IF NOT EXISTS daily_pnl
-WITH (timescaledb.continuous) AS
+-- Daily P&L summary view (standard materialized view, no TimescaleDB)
+CREATE MATERIALIZED VIEW IF NOT EXISTS daily_pnl AS
 SELECT
-    time_bucket('1 day', ts) AS day,
+    DATE_TRUNC('day', ts) AS day,
     pair_id,
     COUNT(*) AS trade_count,
     SUM(CASE WHEN pnl_usd > 0 THEN 1 ELSE 0 END) AS wins,
@@ -115,3 +115,5 @@ SELECT
 FROM trades
 GROUP BY day, pair_id
 WITH NO DATA;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_daily_pnl_day_pair ON daily_pnl (day, pair_id);

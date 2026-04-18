@@ -45,9 +45,12 @@ class NexusSettings(BaseSettings):
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None
     deepseek_api_key: str | None = None
+    groq_api_key: str | None = None
     deepseek_base_url: str = "https://api.deepseek.com/v1"
-    deep_think_model: str = Field(default="claude-sonnet-4-6-20250415", description="LLM for deep analysis")
-    fast_model: str = Field(default="deepseek-chat", description="LLM for quick tasks")
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    deep_think_model: str = Field(default="qwen/qwen3-32b", description="LLM for deep analysis")
+    fast_model: str = Field(default="llama-3.3-70b-versatile", description="LLM for quick tasks")
+    cheap_model: str = Field(default="llama-3.1-8b-instant", description="LLM for budget tasks")
     llm_max_tokens: int = 4096
     llm_temperature: float = 0.3
     llm_daily_budget_usd: float = Field(default=10.0, description="Max daily LLM spend")
@@ -220,7 +223,7 @@ class NexusSettings(BaseSettings):
 
     @property
     def has_llm_keys(self) -> bool:
-        return bool(self.anthropic_api_key or self.openai_api_key or self.deepseek_api_key)
+        return bool(self.anthropic_api_key or self.openai_api_key or self.deepseek_api_key or self.groq_api_key)
 
     @property
     def has_hl_keys(self) -> bool:
@@ -258,9 +261,9 @@ class NexusSettings(BaseSettings):
         d = self.model_dump()
         secret_fields = {
             "hyperliquid_key", "hyperliquid_secret", "anthropic_api_key",
-            "openai_api_key", "deepseek_api_key", "telegram_bot_token",
-            "supabase_key", "langfuse_secret_key", "supermemory_api_key",
-            "openbb_pat",
+            "openai_api_key", "deepseek_api_key", "groq_api_key",
+            "telegram_bot_token", "supabase_key", "langfuse_secret_key",
+            "supermemory_api_key", "openbb_pat",
         }
         for k in secret_fields:
             if d.get(k):

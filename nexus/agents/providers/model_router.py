@@ -21,6 +21,7 @@ from nexus.agents.llm_clients import (
     AnthropicClient,
     DeepSeekClient,
     OpenAIClient,
+    GroqClient,
     LLMClient,
 )
 
@@ -31,8 +32,9 @@ class ModelRouter:
     """
     Intelligent LLM routing with cost management and failover.
 
-    Provider priority for deep tasks:   Anthropic → OpenRouter → OpenAI
-    Provider priority for fast tasks:   DeepSeek → OpenRouter → Anthropic (Haiku)
+    Provider priority for deep tasks:   Groq (deepseek-r1) → Anthropic → OpenAI
+    Provider priority for fast tasks:   Groq (llama-3.3-70b) → DeepSeek → Anthropic
+    Provider priority for cheap tasks:  Groq (llama-3.1-8b) → DeepSeek
     """
 
     def __init__(self) -> None:
@@ -40,6 +42,9 @@ class ModelRouter:
         self._anthropic = AnthropicClient()
         self._deepseek = DeepSeekClient()
         self._openai = OpenAIClient()
+        self._groq: GroqClient | None = None
+        self._groq_deep: GroqClient | None = None
+        self._groq_cheap: GroqClient | None = None
         self._openrouter: Any = None
 
         # Cost tracking
@@ -50,6 +55,12 @@ class ModelRouter:
 
         # Provider health
         self._provider_failures: dict[str, int] = {}
+
+        # Initialize Groq clients if configured
+        if self._settings.groq_api_key:
+            self._groq = GroqClient(model=self._settings.fast_model)
+            self._groq_deep = GroqClient(model=self._settings.deep_think_model)
+            self._groq_cheap = GroqClient(model=self._settings.cheap_model)
 
         # Initialize OpenRouter if configured
         try:
@@ -132,21 +143,29 @@ class ModelRouter:
     ) -> list[tuple[str, LLMClient]]:
         """Get ordered provider chain based on task type."""
         if task_type == "deep":
-            chain: list[tuple[str, Any]] = [("anthropic", self._anthropic)]
+            chain: list[tuple[str, Any]] = []
+            if self._groq_deep:
+                chain.append(("groq_deep", self._groq_deep))
+            chain.append(("anthropic", self._anthropic))
             if self._openrouter and self._openrouter.is_configured:
                 chain.append(("openrouter", self._openrouter))
             chain.append(("openai", self._openai))
             return chain
 
         elif task_type == "cheap":
-            chain = []
+            chain: list[tuple[str, Any]] = []
+            if self._groq_cheap:
+                chain.append(("groq_cheap", self._groq_cheap))
             if self._openrouter and self._openrouter.is_configured:
                 chain.append(("openrouter_cheap", self._openrouter))
             chain.append(("deepseek", self._deepseek))
             return chain
 
         else:  # "fast" (default)
-            chain = [("deepseek", self._deepseek)]
+            chain: list[tuple[str, Any]] = []
+            if self._groq:
+                chain.append(("groq", self._groq))
+            chain.append(("deepseek", self._deepseek))
             if self._openrouter and self._openrouter.is_configured:
                 chain.append(("openrouter", self._openrouter))
             chain.append(("anthropic", self._anthropic))
@@ -154,24 +173,31 @@ class ModelRouter:
 
     def get_deep_client(self) -> LLMClient:
         """Get the primary deep analysis client."""
+        if self._groq_deep:
+            return self._groq_deep
         return self._anthropic
 
     def get_fast_client(self) -> LLMClient:
         """Get the primary fast task client."""
+        if self._groq:
+            return self._groq
         return self._deepseek
 
     def stats(self) -> dict[str, Any]:
         self._maybe_reset_daily_cost()
-        return {
+        result = {
             "total_calls": self._call_count,
             "fallback_count": self._fallback_count,
             "daily_cost_usd": round(self._daily_cost, 4),
             "daily_limit_usd": self.daily_cost_limit,
             "over_budget": self.is_over_budget,
             "provider_failures": dict(self._provider_failures),
-            "anthropic_usage": self._anthropic.usage.__dict__,
-            "deepseek_usage": self._deepseek.usage.__dict__,
+            "anthropic_usage": self._anthropic.usage.to_dict(),
+            "deepseek_usage": self._deepseek.usage.to_dict(),
         }
+        if self._groq:
+            result["groq_usage"] = self._groq.usage.to_dict()
+        return result
 
 
 # Singleton
