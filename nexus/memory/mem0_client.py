@@ -137,7 +137,12 @@ class Mem0Client:
         # Try Mem0 first
         if self._client:
             try:
-                search_result = self._client.search(query, user_id=user_id, limit=limit)
+                search_result = self._client.search(
+                    query, user_id=user_id, limit=limit,
+                    filters={"user_id": user_id},
+                )
+                if isinstance(search_result, dict):
+                    search_result = search_result.get("results", [])
                 if isinstance(search_result, list):
                     for item in search_result:
                         if isinstance(item, dict):

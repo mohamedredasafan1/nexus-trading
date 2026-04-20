@@ -241,7 +241,10 @@ class DataManager:
         """Get historical prices for multiple assets as DataFrame."""
         series_dict: dict[str, pd.Series] = {}
         for sym in symbols:
-            series_dict[sym] = await self.get_historical_prices(sym, period, interval)
+            s = await self.get_historical_prices(sym, period, interval)
+            if s.index.tz is not None:
+                s = s.tz_localize(None)
+            series_dict[sym] = s
         df = pd.DataFrame(series_dict)
         return df.dropna()
 
