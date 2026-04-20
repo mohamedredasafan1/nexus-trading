@@ -191,7 +191,9 @@ class DataManager:
         """Get historical price data for a symbol."""
         cache_key = f"{symbol}_{period}_{interval}"
         if cache_key in self._candle_cache:
-            return self._candle_cache[cache_key]["close"]
+            df = self._candle_cache[cache_key]
+            col = "Close" if "Close" in df.columns else "close"
+            return df[col]
 
         try:
             import yfinance as yf
