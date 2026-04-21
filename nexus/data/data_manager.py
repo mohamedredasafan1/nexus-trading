@@ -188,13 +188,35 @@ class DataManager:
         period: str = "18mo",
         interval: str = "1h",
     ) -> pd.Series:
-        """Get historical price data for a symbol."""
+        """Get historical price data for a symbol with fallback chain."""
         cache_key = f"{symbol}_{period}_{interval}"
         if cache_key in self._candle_cache:
             df = self._candle_cache[cache_key]
             col = "Close" if "Close" in df.columns else "close"
             return df[col]
 
+        # Try yfinance first
+        series = await self._fetch_historical_yfinance(symbol, period, interval)
+        if series is not None:
+            return series
+
+        # Fallback: Binance klines (no API key required)
+        series = await self._fetch_historical_binance(symbol, period, interval)
+        if series is not None:
+            return series
+
+        # Fallback: CryptoCompare OHLCV
+        series = await self._fetch_historical_cryptocompare(symbol, period, interval)
+        if series is not None:
+            return series
+
+        logger.warning("all_historical_sources_failed", symbol=symbol)
+        return self._generate_synthetic_prices(symbol, 500)
+
+    async def _fetch_historical_yfinance(
+        self, symbol: str, period: str, interval: str,
+    ) -> pd.Series | None:
+        """Fetch historical OHLCV from yfinance."""
         try:
             import yfinance as yf
 
@@ -204,13 +226,102 @@ class DataManager:
 
             hist = await asyncio.to_thread(_download)
             if not hist.empty:
+                cache_key = f"{symbol}_{period}_{interval}"
                 self._candle_cache[cache_key] = hist
                 return hist["Close"]
         except Exception as e:
-            logger.warning("historical_data_failed", symbol=symbol, error=str(e))
+            logger.warning("yfinance_historical_failed", symbol=symbol, error=str(e))
+        return None
 
-        # Fallback: generate synthetic data for dev/testing
-        return self._generate_synthetic_prices(symbol, 500)
+    async def _fetch_historical_binance(
+        self, symbol: str, period: str, interval: str,
+    ) -> pd.Series | None:
+        """Fetch historical klines from Binance Futures API (no key required)."""
+        try:
+            import httpx
+
+            interval_map = {"1h": "1h", "4h": "4h", "1d": "1d", "15m": "15m", "30m": "30m"}
+            bi = interval_map.get(interval, "1h")
+
+            period_to_limit = {
+                "1mo": 720, "3mo": 2160, "6mo": 4320, "12mo": 8640, "18mo": 12960,
+                "1y": 8640, "2y": 17280,
+            }
+            limit = min(period_to_limit.get(period, 4320), 1500)
+
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                resp = await client.get(
+                    "https://fapi.binance.com/fapi/v1/klines",
+                    params={"symbol": f"{symbol}USDT", "interval": bi, "limit": limit},
+                )
+                if resp.status_code != 200:
+                    return None
+                data = resp.json()
+
+            if not data:
+                return None
+
+            closes = [float(k[4]) for k in data]
+            timestamps = [pd.Timestamp(k[0], unit="ms") for k in data]
+            series = pd.Series(closes, index=pd.DatetimeIndex(timestamps), name=symbol)
+
+            cache_key = f"{symbol}_{period}_{interval}"
+            df = pd.DataFrame({"Close": series})
+            self._candle_cache[cache_key] = df
+            logger.info("binance_historical_loaded", symbol=symbol, bars=len(series))
+            return series
+        except Exception as e:
+            logger.warning("binance_historical_failed", symbol=symbol, error=str(e))
+        return None
+
+    async def _fetch_historical_cryptocompare(
+        self, symbol: str, period: str, interval: str,
+    ) -> pd.Series | None:
+        """Fetch historical OHLCV from CryptoCompare (no key required for basic)."""
+        try:
+            import httpx
+
+            period_to_limit = {
+                "1mo": 720, "3mo": 2160, "6mo": 4320, "12mo": 8640, "18mo": 12960,
+                "1y": 8640, "2y": 17280,
+            }
+            limit = min(period_to_limit.get(period, 4320), 2000)
+
+            if interval in ("1h", "4h"):
+                endpoint = "https://min-api.cryptocompare.com/data/v2/histohour"
+            elif interval in ("1d",):
+                endpoint = "https://min-api.cryptocompare.com/data/v2/histoday"
+            else:
+                endpoint = "https://min-api.cryptocompare.com/data/v2/histohour"
+
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                resp = await client.get(
+                    endpoint,
+                    params={"fsym": symbol, "tsym": "USD", "limit": limit},
+                )
+                if resp.status_code != 200:
+                    return None
+                body = resp.json()
+
+            data = body.get("Data", {}).get("Data", [])
+            if not data:
+                return None
+
+            closes = [float(d["close"]) for d in data if d.get("close", 0) > 0]
+            timestamps = [pd.Timestamp(d["time"], unit="s") for d in data if d.get("close", 0) > 0]
+
+            if len(closes) < 100:
+                return None
+
+            series = pd.Series(closes, index=pd.DatetimeIndex(timestamps), name=symbol)
+            cache_key = f"{symbol}_{period}_{interval}"
+            df = pd.DataFrame({"Close": series})
+            self._candle_cache[cache_key] = df
+            logger.info("cryptocompare_historical_loaded", symbol=symbol, bars=len(series))
+            return series
+        except Exception as e:
+            logger.warning("cryptocompare_historical_failed", symbol=symbol, error=str(e))
+        return None
 
     async def get_pair_prices(
         self,

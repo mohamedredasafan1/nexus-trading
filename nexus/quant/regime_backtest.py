@@ -180,31 +180,48 @@ def classify_regime(
     vr: float,
     adf_pval: float,
     *,
-    hurst_mr_thresh: float = 0.45,
+    hurst_mr_thresh: float = 0.48,
     hurst_trend_thresh: float = 0.55,
-    vr_mr_thresh: float = 0.85,
-    adf_mr_thresh: float = 0.10,
+    vr_mr_thresh: float = 0.92,
+    adf_mr_thresh: float = 0.15,
 ) -> str:
-    """Classify regime based on multiple indicators."""
-    mr_votes = 0
-    trend_votes = 0
+    """Classify regime based on weighted voting of multiple indicators.
 
+    Scoring (max 6 MR points):
+      Hurst < thresh      → +2 MR  (strong signal)
+      Hurst 0.48-0.50     → +1 MR  (weak mean-reversion lean)
+      VR < thresh          → +1.5 MR
+      ADF p < thresh       → +1.5 MR  (stationarity confirmed)
+    Need >= 2.5 for MR (was 3 — too strict for crypto spreads).
+    """
+    mr_score = 0.0
+    trend_score = 0.0
+
+    # Hurst: strongest single indicator
     if hurst < hurst_mr_thresh:
-        mr_votes += 2
+        mr_score += 2.0
+    elif hurst < 0.50:
+        mr_score += 1.0
     elif hurst > hurst_trend_thresh:
-        trend_votes += 2
+        trend_score += 2.0
+    elif hurst > 0.52:
+        trend_score += 1.0
 
+    # Variance ratio: mean-reversion = VR < 1
     if vr < vr_mr_thresh:
-        mr_votes += 1
+        mr_score += 1.5
     elif vr > 1.15:
-        trend_votes += 1
+        trend_score += 1.5
 
+    # ADF: stationarity test
     if adf_pval < adf_mr_thresh:
-        mr_votes += 1
+        mr_score += 1.5
+    elif adf_pval < 0.25:
+        mr_score += 0.5
 
-    if mr_votes >= 3:
+    if mr_score >= 2.5:
         return "MEAN_REVERTING"
-    elif trend_votes >= 2:
+    elif trend_score >= 2.5:
         return "TRENDING"
     return "NEUTRAL"
 
@@ -218,7 +235,7 @@ def run_regime_aware_backtest(
     z_lookback: int = 60,
     regime_window: int = 120,
     max_half_life: float = 100.0,
-    hurst_mr_thresh: float = 0.45,
+    hurst_mr_thresh: float = 0.48,
     hurst_trend_thresh: float = 0.55,
     cost_bps: float = 5.0,
     capital_usd: float = 1000.0,
@@ -241,7 +258,7 @@ def run_regime_aware_backtest(
     # Pre-compute regime indicators
     hurst_arr = _rolling_hurst(values, regime_window)
     vr_arr = _rolling_variance_ratio(values, regime_window)
-    adf_arr = _rolling_adf_pvalue(values, regime_window, step=20)
+    adf_arr = _rolling_adf_pvalue(values, regime_window, step=10)
 
     # Classify regimes
     regimes: list[str] = []
