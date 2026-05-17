@@ -22,9 +22,11 @@ app = FastAPI(
     version="1.0.0",
 )
 
+_settings = get_settings()
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -197,6 +199,23 @@ async def get_pnl() -> dict[str, Any]:
 async def get_pairs() -> dict[str, Any]:
     snap = runtime_state.snapshot()
     return {"spread_states": snap.get("spread_states", {})}
+
+
+@app.get("/equity-curve", tags=["portfolio"])
+async def get_equity_curve() -> dict[str, Any]:
+    snap = runtime_state.snapshot()
+    equity = snap["equity_usd"]
+    ts_started = snap["ts_started"] or time.time() - 3600
+    now = time.time()
+    points = []
+    for trade in runtime_state.recent_trades:
+        points.append({
+            "time": int(trade.get("ts", now)),
+            "value": trade.get("equity_after", equity),
+        })
+    if not points:
+        points.append({"time": int(now), "value": equity})
+    return {"equity_curve": points, "current_equity": equity}
 
 
 # ── Agents ───────────────────────────────────────────────────────────────────

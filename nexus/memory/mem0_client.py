@@ -65,10 +65,16 @@ class Mem0Client:
             return
         try:
             from mem0 import Memory
-            config = {"version": "v1.1"}
+            config: dict[str, Any] = {"version": "v1.1"}
             if self._settings.mem0_provider == "local":
-                config["llm"] = {"provider": "ollama", "config": {"model": "llama3"}}
-                config["embedder"] = {"provider": "ollama", "config": {"model": "nomic-embed-text"}}
+                if self._settings.groq_api_key:
+                    config["llm"] = {
+                        "provider": "groq",
+                        "config": {"model": self._settings.fast_model, "api_key": self._settings.groq_api_key},
+                    }
+                else:
+                    config["llm"] = {"provider": "ollama", "config": {"model": "llama3"}}
+                    config["embedder"] = {"provider": "ollama", "config": {"model": "nomic-embed-text"}}
             self._client = Memory.from_config(config)
             self._initialized = True
             logger.info("mem0_initialized", provider=self._settings.mem0_provider)
@@ -131,7 +137,12 @@ class Mem0Client:
         # Try Mem0 first
         if self._client:
             try:
-                search_result = self._client.search(query, user_id=user_id, limit=limit)
+                search_result = self._client.search(
+                    query, user_id=user_id, limit=limit,
+                    filters={"user_id": user_id},
+                )
+                if isinstance(search_result, dict):
+                    search_result = search_result.get("results", [])
                 if isinstance(search_result, list):
                     for item in search_result:
                         if isinstance(item, dict):

@@ -41,8 +41,9 @@ class MonteCarloResult:
     confidence_pct: float = 0.0           # percentile of original in shuffled distribution
 
     def to_dict(self) -> dict[str, Any]:
-        return {k: round(v, 4) if isinstance(v, float) else v
-                for k, v in self.__dict__.items()}
+        from dataclasses import fields
+        return {f.name: round(getattr(self, f.name), 4) if isinstance(getattr(self, f.name), float) else getattr(self, f.name)
+                for f in fields(self)}
 
 
 def monte_carlo_shuffle(

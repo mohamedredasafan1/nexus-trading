@@ -88,10 +88,9 @@ class SupermemoryClient:
             return mem_id
 
         try:
-            result = self._client.memories.create(
+            result = self._client.add(
                 content=content,
                 metadata=meta,
-                user_id=user_id,
             )
             return str(getattr(result, "id", ""))
         except Exception as e:
@@ -111,24 +110,22 @@ class SupermemoryClient:
             return self._local_search(query, limit, category)
 
         try:
-            params: dict[str, Any] = {
-                "query": query,
-                "limit": limit,
-                "user_id": user_id,
-            }
-            if category:
-                params["filter"] = {"category": category}
+            results = self._client.search.memories(
+                q=query,
+                limit=limit,
+            )
 
-            results = self._client.memories.search(**params)
-            return [
-                {
+            items = []
+            for r in (results.results if hasattr(results, "results") else
+                      results.data if hasattr(results, "data") else
+                      results if isinstance(results, list) else []):
+                items.append({
                     "id": str(getattr(r, "id", "")),
-                    "content": str(getattr(r, "content", "")),
-                    "score": float(getattr(r, "score", 0)),
+                    "content": str(getattr(r, "content", getattr(r, "chunk", ""))),
+                    "score": float(getattr(r, "score", getattr(r, "similarity", 0))),
                     "metadata": getattr(r, "metadata", {}),
-                }
-                for r in (results.results if hasattr(results, "results") else results)
-            ]
+                })
+            return items
         except Exception as e:
             logger.warning("supermemory_recall_error", error=str(e))
             return self._local_search(query, limit, category)
@@ -142,7 +139,7 @@ class SupermemoryClient:
             return True
 
         try:
-            self._client.memories.delete(memory_id)
+            self._client.memories.forget(container_tag="nexus", id=memory_id)
             return True
         except Exception as e:
             logger.warning("supermemory_forget_error", error=str(e))

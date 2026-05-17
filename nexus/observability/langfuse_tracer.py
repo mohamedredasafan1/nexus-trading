@@ -64,13 +64,13 @@ class NexusTracer:
 
         if self._langfuse:
             try:
-                trace = self._langfuse.trace(
+                trace = self._langfuse.start_span(
                     name=name,
                     metadata=metadata or {},
-                    tags=tags or ["nexus"],
                 )
+                trace.update_trace(tags=tags or ["nexus"])
                 self._active_traces[trace_id] = trace
-                trace_id = trace.id
+                trace_id = trace.trace_id
             except Exception as e:
                 logger.debug("langfuse_trace_error", error=str(e))
 
@@ -92,7 +92,7 @@ class NexusTracer:
         trace = self._active_traces.get(trace_id)
         if trace and self._langfuse:
             try:
-                span = trace.span(
+                span = trace.start_span(
                     name=name,
                     input=input_data,
                     output=output_data,
@@ -120,14 +120,15 @@ class NexusTracer:
         trace = self._active_traces.get(trace_id)
         if trace and self._langfuse:
             try:
-                trace.generation(
+                gen = trace.start_generation(
                     name=name,
                     model=model,
                     input=input_text[:2000],
                     output=output_text[:2000],
-                    usage=usage or {},
+                    usage_details=usage or {},
                     metadata=metadata or {},
                 )
+                gen.end()
             except Exception:
                 pass
 
@@ -148,7 +149,8 @@ class NexusTracer:
         trace = self._active_traces.pop(trace_id, None)
         if trace and self._langfuse:
             try:
-                trace.update(output=output, metadata={"status": status})
+                trace.update_trace(output=output, metadata={"status": status})
+                trace.end()
             except Exception:
                 pass
 
@@ -164,7 +166,7 @@ class NexusTracer:
         """Add a score to a trace (e.g., trade P&L, confidence accuracy)."""
         if self._langfuse:
             try:
-                self._langfuse.score(
+                self._langfuse.create_score(
                     trace_id=trace_id,
                     name=name,
                     value=value,

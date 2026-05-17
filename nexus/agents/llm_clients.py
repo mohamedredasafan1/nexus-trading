@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -35,6 +36,16 @@ class LLMUsage:
         if self.total_tokens == 0:
             return 0.0
         return (self.cost_usd / self.total_tokens) * 1000
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "input_tokens": self.input_tokens,
+            "output_tokens": self.output_tokens,
+            "total_tokens": self.total_tokens,
+            "cost_usd": self.cost_usd,
+            "latency_ms": self.latency_ms,
+            "model": self.model,
+        }
 
 
 class AnthropicClient:
@@ -241,13 +252,89 @@ class OpenAIClient:
             return AnthropicClient()._mock_response(system, user)
 
 
-def get_deep_client() -> AnthropicClient:
-    """Get the deep-think LLM client (Claude)."""
+class GroqClient:
+    """Groq API client — fast inference via OpenAI-compatible API."""
+
+    def __init__(self, api_key: str | None = None, model: str | None = None) -> None:
+        self._api_key = api_key or get_settings().groq_api_key
+        self._model = model or get_settings().fast_model
+        self._base_url = get_settings().groq_base_url
+        self._client: Any = None
+        self._total_usage = LLMUsage()
+
+    async def _get_client(self) -> Any:
+        if self._client is None:
+            try:
+                from openai import AsyncOpenAI
+                self._client = AsyncOpenAI(
+                    api_key=self._api_key or "sk-placeholder",
+                    base_url=self._base_url,
+                )
+            except ImportError:
+                raise RuntimeError("openai package required: pip install openai")
+        return self._client
+
+    async def complete(
+        self,
+        system: str,
+        user: str,
+        max_tokens: int = 4096,
+        temperature: float = 0.3,
+        **kwargs: Any,
+    ) -> str:
+        if not self._api_key:
+            return AnthropicClient()._mock_response(system, user)
+
+        client = await self._get_client()
+        start = time.time()
+
+        try:
+            response = await client.chat.completions.create(
+                model=self._model,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+            )
+            text = response.choices[0].message.content or ""
+            # Strip reasoning model thinking tags (e.g., Qwen3, DeepSeek-R1)
+            text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+            latency = (time.time() - start) * 1000
+
+            if response.usage:
+                self._total_usage.total_tokens += response.usage.total_tokens
+                self._total_usage.input_tokens += response.usage.prompt_tokens
+                self._total_usage.output_tokens += response.usage.completion_tokens
+                self._total_usage.latency_ms = latency
+                from nexus.runtime.state import runtime_state
+                runtime_state.record_llm_call(0.0)
+
+            logger.debug("groq_call", model=self._model, tokens=response.usage.total_tokens if response.usage else 0, latency_ms=round(latency, 1))
+            return text
+        except Exception as e:
+            logger.error("groq_error", error=str(e))
+            return AnthropicClient()._mock_response(system, user)
+
+    @property
+    def usage(self) -> LLMUsage:
+        return self._total_usage
+
+
+def get_deep_client() -> "GroqClient | AnthropicClient":
+    """Get the deep-think LLM client (Groq preferred, Anthropic fallback)."""
+    cfg = get_settings()
+    if cfg.groq_api_key:
+        return GroqClient(model=cfg.deep_think_model)
     return AnthropicClient()
 
 
-def get_fast_client() -> DeepSeekClient:
-    """Get the fast LLM client (DeepSeek)."""
+def get_fast_client() -> "GroqClient | DeepSeekClient":
+    """Get the fast LLM client (Groq preferred, DeepSeek fallback)."""
+    cfg = get_settings()
+    if cfg.groq_api_key:
+        return GroqClient(model=cfg.fast_model)
     return DeepSeekClient()
 
 

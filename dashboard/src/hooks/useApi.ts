@@ -131,6 +131,15 @@ export function useRisk(interval = 5000) {
   return usePolling<RiskData>("/risk", interval);
 }
 
+export interface EquityCurveData {
+  equity_curve: { time: number; value: number }[];
+  current_equity: number;
+}
+
+export function useEquityCurve(interval = 10000) {
+  return usePolling<EquityCurveData>("/equity-curve", interval);
+}
+
 // ── Actions ──────────────────────────────────────────────────────────────────
 
 export async function togglePause(paused: boolean): Promise<void> {
