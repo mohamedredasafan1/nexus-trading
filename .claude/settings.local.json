@@ -47,7 +47,9 @@
       "mcp__sequential-thinking__sequentialthinking",
       "Read(//c/c/Users/renad/Downloads/New folder \\(2\\)/nexus/core/adapters/**)",
       "Read(//c/c/Users/renad/Downloads/New folder \\(2\\)/nexus/api/routes/**)",
-      "Bash(NEXUS_ENV=dev python scripts/test_hl_connection.py)"
+      "Bash(NEXUS_ENV=dev python scripts/test_hl_connection.py)",
+      "mcp__plugin_github_github__get_me",
+      "Bash(python scripts/test_integrations.py)"
     ]
   }
 }
